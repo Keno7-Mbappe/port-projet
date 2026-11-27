@@ -1,0 +1,22 @@
+file,column,type,description,example,candidate_key,nullable
+vessels.csv,vessel_id,object,Identifiant navire/escale,V001,YES,NO
+vessels.csv,vessel_name,object,Vessel name,VESSEL_001,NO,NO
+vessels.csv,vessel_type,object,Vessel type,Feeder,NO,NO
+vessels.csv,service_code,object,Code service navire,ASIA,NO,NO
+vessels.csv,loa_m,int64,Longueur hors tout du navire en mètres (LOA),158,NO,NO
+berths.csv,berth_id,object,Berth id,B1,YES,NO
+berths.csv,max_loa_m,int64,Max loa m,300,NO,NO
+vessel_calls.csv,call_id,object,Call id,CALL00001,YES,NO
+vessel_calls.csv,vessel_id,object,Identifiant navire/escale,V054,NO,NO
+vessel_calls.csv,berth_id,object,Berth id,B2,NO,NO
+vessel_calls.csv,ata,object,Ata,2026-06-19 02:40:15,NO,NO
+vessel_calls.csv,berth_start,object,Berth start,2026-06-19 02:40:15,NO,NO
+vessel_calls.csv,atd,object,Atd,2026-06-20 13:40:15,NO,NO
+vessel_calls.csv,waiting_hours,int64,Waiting hours,14,NO,NO
+vessel_calls.csv,berth_hours,int64,Berth hours,35,NO,NO
+crane_moves.csv,move_id,int64,Move id,1,YES,NO
+crane_moves.csv,call_id,object,Call id,CALL00112,NO,NO
+crane_moves.csv,crane_id,object,Crane id,QC01,NO,NO
+crane_moves.csv,move_type,object,Move type,DISCHARGE,NO,NO
+crane_moves.csv,move_ts,object,Move ts,2026-01-03 08:38:59,NO,NO
+crane_moves.csv,container_id,object,Identifiant conteneur,CONT0000001,NO,NO

@@ -1,0 +1,21 @@
+table,rule,description,severity
+vessels,ROW_COUNT,Volume non nul et évolution expliquée,HIGH
+vessels,DUPLICATE_CHECK,Contrôle des clés métier / identifiants,HIGH
+vessels,NULL_RATE,Contrôle du taux de valeurs manquantes,MEDIUM
+berths,ROW_COUNT,Volume non nul et évolution expliquée,HIGH
+berths,DUPLICATE_CHECK,Contrôle des clés métier / identifiants,HIGH
+berths,NULL_RATE,Contrôle du taux de valeurs manquantes,MEDIUM
+vessel_calls,ROW_COUNT,Volume non nul et évolution expliquée,HIGH
+vessel_calls,DUPLICATE_CHECK,Contrôle des clés métier / identifiants,HIGH
+vessel_calls,NULL_RATE,Contrôle du taux de valeurs manquantes,MEDIUM
+crane_moves,ROW_COUNT,Volume non nul et évolution expliquée,HIGH
+crane_moves,DUPLICATE_CHECK,Contrôle des clés métier / identifiants,HIGH
+crane_moves,NULL_RATE,Contrôle du taux de valeurs manquantes,MEDIUM
+crane_moves,TEMPORAL_WINDOW,move_ts doit être compris entre berth_start et atd de l'escale associée au call_id,HIGH
+vessel_calls,BERTH_NO_OVERLAP,Deux escales ne doivent pas occuper simultanément le même berth_id,HIGH
+vessel_calls,VESSEL_NO_OVERLAP,Un même vessel_id ne doit pas avoir deux escales simultanées,HIGH
+vessel_calls,WAITING_EXPLAINED,"Si waiting_hours > 0, le poste doit être occupé au moment de ATA",MEDIUM
+vessel_calls,LOA_FIT,La LOA du navire doit être inférieure ou égale à max_loa_m du poste,HIGH
+crane_moves,CRANE_NO_OVERLAP,Une grue ne doit pas être affectée à deux escales simultanées,HIGH
+crane_moves,CRANE_TRANSFER_BUFFER,Prévoir au moins 15 minutes entre deux postes différents pour une même grue,MEDIUM
+crane_moves,CONTAINER_SINGLE_MOVE,"Dans ce dataset pédagogique de productivité navire, un container_id représente une seule manutention",HIGH

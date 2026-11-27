@@ -1,0 +1,66 @@
+{% extends "suivi/base.html" %}
+{% block title %}Qualité et fraîcheur{% endblock %}
+
+{% block hero %}
+<section class="hero hero--short">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <h1 data-in style="--i:0">Qualité et fraîcheur</h1>
+        <p class="lede" data-in style="--i:1">Peut-on faire confiance aux chiffres ? Les contrôles du dernier chargement, les engagements de service et le journal des exécutions.</p>
+      </div>
+      <div class="hero-meta" data-in style="--i:2">
+        <span class="tag">{% include "suivi/icon.html" with n="database" %}Données internes, synthèse du pilotage</span>
+        {% if fraicheur %}<span class="tag"><span class="dot {% if fraicheur.tard %}late{% endif %}" aria-hidden="true"></span>Dernier chargement il y a {{ fraicheur.texte }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if run %}
+  {% if porte_ouverte %}
+  <div class="banner ok" role="status" style="margin-top:-8px">{% include "suivi/icon.html" with n="check" %}<div><b>MART publié.</b> Aucun contrôle bloquant n'est en alerte : le dernier chargement ({{ run.run_id }}) a passé la porte de publication.</div></div>
+  {% else %}
+  <div class="banner ko" role="alert" style="margin-top:-8px">{% include "suivi/icon.html" with n="alert" %}<div><b>Attention.</b> Un contrôle bloquant est en alerte sur le dernier chargement réussi : le MART ne devrait pas être publié.</div></div>
+  {% endif %}
+
+  <section class="quality">
+    <article class="panel">
+      <h2>Les contrôles</h2><p class="note">Ce qui entre doit être égal à ce qui sort, de la source au MART.</p>
+      <div class="ring-wrap">
+        <div class="ring" style="--p: {{ ok_pct }}" data-label="{{ n_ok }}/{{ n_ok|add:n_alerte }}" role="img" aria-label="{{ n_ok }} contrôles sur {{ n_ok|add:n_alerte }} sont à OK"></div>
+        <div><b>{{ n_ok }} OK</b><br><span class="small">{{ n_alerte }} en alerte</span></div>
+      </div>
+      <ul class="sev" aria-label="Contrôles réussis par gravité">
+        {% for g in par_gravite %}<li><div class="sev-top"><span>{{ g.nom }}</span><b>{{ g.ok }} / {{ g.total }}</b></div><div class="sev-bar" aria-hidden="true"><i style="width: {{ g.pct }}%"></i></div></li>{% endfor %}
+      </ul>
+      <p class="small" style="margin-top:16px">Un contrôle bloquant en alerte empêche la publication du MART. Les contrôles de gravité Haute alertent sans bloquer.</p>
+    </article>
+    <article class="panel">
+      <h2>Engagements de service (SLA)</h2><p class="note">Les cibles sont des propositions du groupe, mesurées dans le journal du pipeline.</p>
+      <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Engagement</th><th>Cible</th><th>Mesuré</th><th>Statut</th></tr></thead>
+        <tbody>{% for l in sla %}<tr><td>{{ l.engagement }}</td><td>{{ l.cible }}</td><td class="num">{{ l.mesure }}</td>
+          <td><span class="pill {{ l.statut }}">{% if l.statut == 'OK' %}{% include "suivi/icon.html" with n="check" %}{% else %}{% include "suivi/icon.html" with n="alert" %}{% endif %}{{ l.statut }}</span></td></tr>{% endfor %}</tbody></table></div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <h2>Les contrôles du dernier chargement</h2>
+    <p class="note">Un contrôle « Bloquante » en alerte empêche la publication du MART. Les contrôles C13 à C19 sont les 7 règles métier de l'enseignant.</p>
+    <div class="tablewrap" style="margin-top:14px"><table class="compact"><thead><tr><th>Contrôle</th><th>Ce qu'il vérifie</th><th class="num">Attendu</th><th class="num">Observé</th><th>Gravité</th><th>Statut</th></tr></thead>
+      <tbody>{% for c in controles %}<tr><td><b>{{ c.check_id }}</b></td><td>{{ c.description }}</td><td class="num">{{ c.expected }}</td><td class="num">{{ c.observed }}</td><td>{{ c.severity }}</td>
+        <td><span class="pill {{ c.status }}">{% if c.status == 'OK' %}{% include "suivi/icon.html" with n="check" %}{% elif c.status == 'SIGNALEMENT' %}{% include "suivi/icon.html" with n="info" %}{% else %}{% include "suivi/icon.html" with n="alert" %}{% endif %}{{ c.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Journal des exécutions</h2>
+    <div class="tablewrap" style="margin-top:14px"><table class="compact"><thead><tr><th>Exécution</th><th>Début</th><th class="num">Durée (s)</th><th>Statut</th><th>Lu depuis</th><th>Note</th></tr></thead>
+      <tbody>{% for e in executions %}<tr><td><b>{{ e.run_id }}</b></td><td>{{ e.started_at }}</td><td class="num">{{ e.duration_s }}</td><td><span class="pill {{ e.status }}">{{ e.status }}</span></td><td>{{ e.source_mode }}</td><td>{{ e.note }}</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+{% else %}
+  <div class="banner ko" role="alert">{% include "suivi/icon.html" with n="alert" %}<div>Aucune exécution réussie dans le journal : lancer d'abord le notebook de l'étape 4.</div></div>
+{% endif %}
+{% endblock %}
+{% block footer %}<p>Source : tables de pilotage du Data Warehouse (<code>etl_run</code>, <code>etl_metric</code>, <code>etl_dq_result</code>), en lecture seule.</p>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "suivi/base.html" %}
+{% block title %}Accès refusé{% endblock %}
+{% block hero %}
+<section class="hero hero--short">
+  <div class="wrap">
+    <h1 data-in style="--i:0">Accès refusé</h1>
+    <p class="lede" data-in style="--i:1">Votre rôle ({{ role_libelle|default:"inconnu" }}) n'a pas accès à cette zone.</p>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<article class="panel denied" style="margin-top:6px">
+  <span class="gauge-ic">{% include "suivi/icon.html" with n="lock" %}</span>
+  <h2 style="margin-top:16px">Pourquoi cette page est fermée</h2>
+  <p class="note">Cette page lit des <b>données confidentielles</b> : numéros de conteneur, zones RAW et CORE. Selon la matrice d'accès du projet (étape 6), seule l'équipe data y est habilitée. Les autres rôles lisent le <b>MART</b>, qui n'en contient aucun.</p>
+  <p style="margin-top:20px"><a class="btn" href="{% url 'tableau_de_bord' %}">Retour au tableau de bord</a></p>
+</article>
+{% endblock %}

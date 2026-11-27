@@ -1,0 +1,41 @@
+{% extends "suivi/base.html" %}
+{% block title %}Traçabilité{% endblock %}
+
+{% block hero %}
+<section class="hero hero--short">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <h1 data-in style="--i:0">Traçabilité d'une escale</h1>
+        <p class="lede" data-in style="--i:1">D'où vient ce chiffre ? On remonte du MART jusqu'à la ligne exacte du fichier HDFS d'origine.</p>
+      </div>
+      <div class="hero-meta" data-in style="--i:2"><span class="tag tag--conf">{% include "suivi/icon.html" with n="lock" %}Confidentiel, équipe data</span></div>
+    </div>
+    <form class="cmd cmd--solo" data-in style="--i:3" method="get" aria-label="Choisir une escale">
+      <label class="field">Numéro d'escale<input name="call_id" value="{{ call_id }}" placeholder="{{ exemple }}" maxlength="9" pattern="CALL[0-9]{5}" required></label>
+      <button class="btn" type="submit">{% include "suivi/icon.html" with n="route" %}Remonter la chaîne</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if introuvable %}
+<div class="banner ko" role="alert">{% include "suivi/icon.html" with n="x" %}<div><b>Escale « {{ call_id }} » introuvable.</b> Format attendu : CALL suivi de 5 chiffres (de CALL00001 à CALL00260).</div></div>
+{% else %}
+<section class="chain" aria-label="De l'indicateur au fichier d'origine">
+  <article class="step"><h3><span class="n">1</span>MART <span class="pill interne">interne</span></h3><dl>
+    <dt>Escale</dt><dd>{{ trace.mart.call_id }}</dd><dt>Service · quai</dt><dd>{{ trace.mart.service_code }} · {{ trace.mart.berth_id }}</dd>
+    <dt>Attente · à quai</dt><dd>{{ trace.mart.waiting_hours }} h · {{ trace.mart.berth_hours }} h</dd><dt>Mouvements</dt><dd>{{ trace.mart.n_moves }}</dd></dl></article>
+  <article class="step conf"><h3><span class="n">2</span>CORE <span class="pill confidentiel">confidentiel</span></h3><dl>
+    <dt>Clé dans le fait</dt><dd>call_key = {{ trace.core.call_key }}</dd><dt>Chargée par l'exécution</dt><dd>{{ trace.core.etl_run_id }}</dd>
+    <dt>Navire · longueur</dt><dd>{{ trace.mart.vessel_id }} · {{ trace.mart.loa_m }} m</dd></dl></article>
+  <article class="step conf"><h3><span class="n">3</span>RAW <span class="pill confidentiel">confidentiel</span></h3><dl>
+    <dt>Exécution de chargement</dt><dd>{{ trace.raw.run_id }}</dd><dt>Ligne dans le fichier</dt><dd>n° {{ trace.raw.ligne }}</dd><dt>Chargée le</dt><dd>{{ trace.raw.charge_le }}</dd></dl></article>
+  <article class="step conf"><h3><span class="n">4</span>Fichier HDFS <span class="pill confidentiel">confidentiel</span></h3><dl>
+    <dt>Fichier</dt><dd>{{ trace.raw.fichier }}</dd><dt>Signature (MD5)</dt><dd>{{ trace.raw.signature }}</dd></dl></article>
+</section>
+<div class="banner ok" role="status">{% include "suivi/icon.html" with n="check" %}<div><b>Chaîne complète.</b> Cette escale du tableau de bord vient de la ligne {{ trace.raw.ligne }} de <code>{{ trace.raw.fichier }}</code>. On peut donc expliquer ce chiffre.</div></div>
+{% endif %}
+{% endblock %}
+{% block footer %}<p>Source : <code>mart_call_kpi</code>, <code>fact_vessel_call</code> et <code>raw_vessel_calls</code> (dernier lot chargé), en lecture seule.</p>{% endblock %}

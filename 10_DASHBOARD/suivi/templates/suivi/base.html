@@ -1,0 +1,69 @@
+{% load static %}<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}Suivi des escales{% endblock %} · Projet 05</title>
+  <script>try{var d=document.documentElement,r=localStorage.getItem('rail');d.dataset.theme=localStorage.getItem('theme')||'dark';d.classList.add('js');if(sessionStorage.getItem('seen'))d.classList.add('seen');if(r==='1'||(r===null&&innerWidth<=1100&&innerWidth>820))d.classList.add('rail')}catch(e){document.documentElement.classList.add('js')}</script>
+  <link rel="preload" href="{% static 'suivi/fonts/archivo-latin-wdth-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'suivi/style.css' %}?v=5">
+</head>
+<body class="app">
+<a class="skip" href="#contenu">Aller au contenu</a>
+{% include "suivi/sprite.html" %}
+<div class="backdrop" aria-hidden="true"><div class="backdrop-photo"></div><div class="backdrop-scrim"></div></div>
+
+<div class="shell">
+  <aside class="side" aria-label="Navigation principale">
+    <a class="mark" href="{% url 'tableau_de_bord' %}" aria-label="Suivi des escales : retour au tableau de bord">
+      {% include "suivi/mark.html" %}
+      <span class="mark-text"><strong>Suivi des escales</strong><small>Vessel Performance &amp; Berth Productivity</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Pages">
+      <p class="side-group"><span>Analyse</span></p>
+      <a href="{% url 'tableau_de_bord' %}" title="Tableau de bord" {% if page == 'tableau' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="layout" %}<span class="lbl">Tableau de bord</span></a>
+      <a href="{% url 'qualite' %}" title="Qualité et fraîcheur" {% if page == 'qualite' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="shield" %}<span class="lbl">Qualité et fraîcheur</span></a>
+      {% if voit_confidentiel %}
+      <p class="side-group">{% include "suivi/icon.html" with n="lock" %}<span>Zones confidentielles</span></p>
+      <a href="{% url 'anomalies' %}" title="Règles métier (confidentiel)" {% if page == 'anomalies' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="alert" %}<span class="lbl">Règles métier</span></a>
+      <a href="{% url 'tracabilite' %}" title="Traçabilité (confidentiel)" {% if page == 'tracabilite' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="route" %}<span class="lbl">Traçabilité</span></a>
+      {% endif %}
+    </nav>
+    <div class="side-foot">
+      <div class="who" title="{{ user.username }} · {{ role_libelle }}"><span class="avatar" aria-hidden="true">{{ user.username|slice:":1" }}</span><span class="who-text"><b>{{ user.username }}</b><small>{{ role_libelle }}</small></span></div>
+      <div class="side-actions">
+        <button type="button" class="side-btn" data-theme-toggle aria-label="Basculer entre le thème clair et le thème sombre" title="Thème clair ou sombre"><span data-icon-light>{% include "suivi/icon.html" with n="moon" %}</span><span data-icon-dark hidden>{% include "suivi/icon.html" with n="sun" %}</span><span class="lbl">Thème</span></button>
+        <form method="post" action="{% url 'deconnexion' %}">{% csrf_token %}<button type="submit" class="side-btn" aria-label="Se déconnecter" title="Se déconnecter">{% include "suivi/icon.html" with n="out" %}<span class="lbl">Quitter</span></button></form>
+        <button type="button" class="side-btn side-collapse" data-rail-toggle aria-pressed="false" aria-label="Réduire le menu" title="Réduire ou agrandir le menu">{% include "suivi/icon.html" with n="chevl" %}<span class="lbl">Réduire le menu</span></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <main id="contenu" tabindex="-1">
+      {% block hero %}{% endblock %}
+      <div class="wrap page">
+        {% block content %}{% endblock %}
+        <footer class="foot">
+          {% block footer %}{% endblock %}
+          <p>Données synthétiques fournies pour l'enseignement : la méthode est solide, les causes réelles restent à confirmer avec le métier.</p>
+          <p class="credit">Photo : terminal à conteneurs de Djibouti, Skilla1st, Wikimedia Commons, CC BY-SA 4.0.</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="dock" aria-label="Pages">
+  <a href="{% url 'tableau_de_bord' %}" {% if page == 'tableau' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="layout" %}Tableau</a>
+  <a href="{% url 'qualite' %}" {% if page == 'qualite' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="shield" %}Qualité</a>
+  {% if voit_confidentiel %}
+  <a href="{% url 'anomalies' %}" {% if page == 'anomalies' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="alert" %}Règles</a>
+  <a href="{% url 'tracabilite' %}" {% if page == 'tracabilite' %}aria-current="page"{% endif %}>{% include "suivi/icon.html" with n="route" %}Trace</a>
+  {% endif %}
+</nav>
+<script src="{% static 'suivi/app.js' %}?v=5"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

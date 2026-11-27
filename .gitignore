@@ -1,0 +1,26 @@
+# Python / Django
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+10_DASHBOARD/comptes.sqlite3
+10_DASHBOARD/staticfiles/
+.venv/
+.env
+
+# Flutter (régénérés par « flutter pub get » et « flutter build »)
+11_APP_FLUTTER/.dart_tool/
+11_APP_FLUTTER/build/
+11_APP_FLUTTER/.flutter-plugins
+11_APP_FLUTTER/.flutter-plugins-dependencies
+11_APP_FLUTTER/android/.gradle/
+11_APP_FLUTTER/android/local.properties
+
+# Fichiers temporaires
+~$*
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+11_APP_FLUTTER/android/build/

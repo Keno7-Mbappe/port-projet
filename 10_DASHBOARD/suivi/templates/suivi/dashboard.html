@@ -1,0 +1,149 @@
+{% extends "suivi/base.html" %}
+{% load static %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <h1 data-in style="--i:0">Tableau de bord</h1>
+        <p class="lede" data-in style="--i:1">{% if phrase %}{{ phrase }}{% else %}Attente avant accostage, occupation des quais et productivité des grues.{% endif %}</p>
+      </div>
+      <div class="hero-meta" data-in style="--i:2">
+        <span class="tag">{% include "suivi/icon.html" with n="database" %}Données internes, lecture seule</span>
+        {% if fraicheur %}<span class="tag"><span class="dot {% if fraicheur.tard %}late{% endif %}" aria-hidden="true"></span>MART à jour il y a {{ fraicheur.texte }}</span>{% endif %}
+      </div>
+    </div>
+    <form class="cmd" data-in style="--i:3" method="get" data-autosubmit aria-label="Filtres du tableau de bord">
+      <label class="field">Service
+        <select name="service"><option value="">Tous les services</option>
+          {% for s in opts.services %}<option value="{{ s }}" {% if filtres.service == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select></label>
+      <label class="field">Quai
+        <select name="quai"><option value="">Tous les quais</option>
+          {% for q in opts.quais %}<option value="{{ q }}" {% if filtres.quai == q %}selected{% endif %}>{{ q }}</option>{% endfor %}
+        </select></label>
+      <label class="field">Mois d'accostage
+        <select name="mois"><option value="">Tous les mois</option>
+          {% for m in opts.mois %}<option value="{{ m.num }}" {% if filtres.mois == m.num %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}
+        </select></label>
+      <button class="btn no-js-only" type="submit">Appliquer</button>
+      <div class="chips" aria-live="polite">
+        {% for c in chips %}{% if c.value %}<span class="chip">{{ c.label }} : {{ c.value }}</span>{% endif %}{% endfor %}
+        {% if filtres.actifs %}<a class="btn ghost" href="{% url 'tableau_de_bord' %}">Réinitialiser</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if ind.escales %}
+<section class="gauges" data-in style="--i:4" aria-label="Indicateurs clés">
+  {% for t in tuiles %}
+  <article class="gauge {% if t.alt %}wait{% endif %}">
+    <h2 class="gauge-label"><span class="gauge-ic">{% include "suivi/icon.html" with n=t.icon %}</span>{{ t.label }}</h2>
+    <p class="gauge-value">{{ t.value|floatformat:t.dec }}{% if t.unit %}<small>{{ t.unit }}</small>{% endif %}</p>
+    <div class="gauge-foot">
+      {% if t.delta %}<span class="delta {{ t.delta.tone }}">{% include "suivi/icon.html" with n=t.delta.icon %}{{ t.delta.texte }}</span>{% endif %}
+      <span>{{ t.hint }}</span>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel" aria-labelledby="t-plan">
+  <div class="panel-head">
+    <div>
+      <h2 id="t-plan">Plan des quais</h2>
+      <p class="note">Une barre par escale, sur le quai où le navire a accosté. L'orange montre l'attente avant l'accostage, le turquoise le temps passé à quai.
+        {% if filtres.mois %}<a href="?{% for k, v in filtres.actifs.items %}{% if k != 'mois' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}">Revenir à toute la période</a>{% else %}Cliquer sur un mois pour le voir de près.{% endif %}</p>
+    </div>
+    <div class="legend" aria-hidden="true"><span><i class="sw wait"></i>Attente avant accostage</span><span><i class="sw go"></i>À quai</span></div>
+  </div>
+  <div class="plan" id="plan" role="img" aria-label="{{ aria.plan }}"></div>
+</section>
+
+<section class="panel" aria-labelledby="t-lecture">
+  <h2 id="t-lecture" class="visually">Lecture rapide</h2>
+  <div class="reading">
+    {% for l in lectures %}
+    <article><span class="gauge-ic" {% if l.alt %}style="background:var(--orange-bg);color:var(--orange)"{% endif %}>{% include "suivi/icon.html" with n=l.icon %}</span><div><h3>{{ l.titre }}</h3><p>{{ l.texte }}</p></div></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="board">
+  <article class="panel c4">
+    <h2>Productivité par service</h2><p class="note">Mouvements par heure à quai (total ÷ total). Entre parenthèses : nombre d'escales.</p>
+    <div class="chart"><canvas id="c-service" role="img" aria-label="{{ aria.service }}"></canvas></div>
+    <details class="data"><summary>{% include "suivi/icon.html" with n="chev" %}Voir les données</summary>
+      <div class="tablewrap"><table class="compact"><thead><tr><th>Service</th><th class="num">Escales</th><th class="num">Grues</th><th class="num">Mvt / h</th><th class="num">Mvt / grue / h</th></tr></thead>
+      <tbody>{% for s in donnees.services %}<tr><td>{{ s.service }}</td><td class="num">{{ s.escales }}</td><td class="num">{{ s.grues|floatformat:2 }}</td><td class="num">{{ s.mph|floatformat:2 }}</td><td class="num">{{ s.mpc|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </article>
+  <article class="panel c4">
+    <h2>Productivité selon le nombre de grues</h2><p class="note">Mouvements par heure à quai. Entre parenthèses : nombre d'escales.</p>
+    <div class="chart"><canvas id="c-grues" role="img" aria-label="Barres : mouvements par heure à quai avec une, deux ou trois grues."></canvas></div>
+    <details class="data"><summary>{% include "suivi/icon.html" with n="chev" %}Voir les données</summary>
+      <div class="tablewrap"><table class="compact"><thead><tr><th>Grues</th><th class="num">Escales</th><th class="num">Mouvements</th><th class="num">À quai (h)</th><th class="num">Mvt / h</th><th class="num">Mvt / grue / h</th></tr></thead>
+      <tbody>{% for g in donnees.grues %}<tr><td>{{ g.grues }}</td><td class="num">{{ g.escales }}</td><td class="num">{{ g.mouvements|floatformat:0 }}</td><td class="num">{{ g.quai|floatformat:1 }}</td><td class="num">{{ g.mph|floatformat:2 }}</td><td class="num">{{ g.mpc|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </article>
+  <article class="panel c4">
+    <h2>Le quai était-il libre à l'arrivée ?</h2>
+    <p class="note">{{ donnees.quai_libre.libre.escales }} escales sur {{ donnees.quai_libre.total }} ont trouvé le quai libre. Attente moyenne qui a suivi :</p>
+    <div class="chart"><canvas id="c-quai" role="img" aria-label="Deux barres : attente moyenne quand le quai était libre et quand il était déjà occupé."></canvas></div>
+    <details class="data"><summary>{% include "suivi/icon.html" with n="chev" %}Voir les données</summary>
+      <div class="tablewrap"><table class="compact"><thead><tr><th>Quai à l'arrivée</th><th class="num">Escales</th><th class="num">Attente moyenne (h)</th></tr></thead>
+      <tbody><tr><td>Libre</td><td class="num">{{ donnees.quai_libre.libre.escales }}</td><td class="num">{{ donnees.quai_libre.libre.attente|floatformat:1 }}</td></tr>
+      <tr><td>Déjà occupé</td><td class="num">{{ donnees.quai_libre.occupe.escales }}</td><td class="num">{{ donnees.quai_libre.occupe.attente|floatformat:1 }}</td></tr></tbody></table></div></details>
+  </article>
+  <article class="panel c8">
+    <h2>Productivité et escales par mois</h2><p class="note">Un mois repose sur peu d'escales : les barres du bas donnent le nombre d'escales derrière chaque point de la courbe.</p>
+    <div class="chart" style="height:178px"><canvas id="c-mensuel" role="img" aria-label="{{ aria.mensuel }}"></canvas></div>
+    <div class="chart" style="height:120px;margin-top:4px"><canvas id="c-escales" role="img" aria-label="{{ aria.escales }}"></canvas></div>
+    <details class="data"><summary>{% include "suivi/icon.html" with n="chev" %}Voir les données</summary>
+      <div class="tablewrap"><table class="compact"><thead><tr><th>Mois</th><th class="num">Escales</th><th class="num">Mouvements / h</th><th class="num">Attente (h)</th></tr></thead>
+      <tbody>{% for m in donnees.mensuel %}<tr><td>{{ m.nom }}</td><td class="num">{{ m.escales }}</td><td class="num">{{ m.mph|floatformat:2 }}</td><td class="num">{{ m.attente|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </article>
+  <article class="panel c4">
+    <h2>Occupation des quais et attente</h2><p class="note">Sur toute la période : part du temps où le quai est occupé, et part des escales qui y ont attendu.</p>
+    <div class="chart" style="height:290px"><canvas id="c-occupation" role="img" aria-label="Barres groupées : taux d'occupation de chaque quai et part des escales qui y attendent."></canvas></div>
+    <details class="data"><summary>{% include "suivi/icon.html" with n="chev" %}Voir les données</summary>
+      <div class="tablewrap"><table class="compact"><thead><tr><th>Quai</th><th class="num">Escales</th><th class="num">Occupation (%)</th><th class="num">En attente (%)</th><th class="num">Attente si attente (h)</th></tr></thead>
+      <tbody>{% for o in donnees.occupation %}<tr><td>{{ o.quai }}</td><td class="num">{{ o.escales }}</td><td class="num">{{ o.occupation|floatformat:1 }}</td><td class="num">{{ o.part_attente|floatformat:1 }}</td><td class="num">{{ o.attente_si_attente|floatformat:1 }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </article>
+  <article class="panel c12">
+    <h2>Distribution de l'attente</h2><p class="note">Nombre d'escales selon les heures d'attente avant accostage.</p>
+    <div class="chart" style="height:230px"><canvas id="c-attente" role="img" aria-label="Histogramme : nombre d'escales selon les heures d'attente avant accostage."></canvas></div>
+    <details class="data"><summary>{% include "suivi/icon.html" with n="chev" %}Voir les données</summary>
+      <div class="tablewrap"><table class="compact"><thead><tr><th class="num">Heures d'attente</th><th class="num">Escales</th></tr></thead>
+      <tbody>{% for a in donnees.attente %}<tr><td class="num">{{ a.h }}</td><td class="num">{{ a.n }}</td></tr>{% endfor %}</tbody></table></div></details>
+  </article>
+</section>
+
+<section class="panel">
+  <h2>Les 10 escales qui ont le plus attendu</h2>
+  <p class="note">Selon les filtres choisis. Un navire n'attend que si le quai est occupé à son arrivée : l'attente vaut le temps restant à l'occupant, plus 1 h.</p>
+  <div class="tablewrap" style="margin-top:14px"><table>
+    <thead><tr><th>Escale</th><th>Service</th><th>Quai</th><th>Mois</th><th class="num">Attente (h)</th><th class="num">À quai (h)</th><th class="num">Mouvements</th><th class="num">Grues</th></tr></thead>
+    <tbody>{% for e in longues %}
+      <tr><td><b>{{ e.call_id }}</b></td><td>{{ e.service }}</td><td>{{ e.quai }}</td><td>{{ e.mois }}</td><td class="num">{{ e.attente }}</td><td class="num">{{ e.a_quai }}</td><td class="num">{{ e.mouvements }}</td><td class="num">{{ e.grues }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{{ donnees|json_script:"donnees" }}
+{{ plan|json_script:"plan-data" }}
+{% else %}
+<div class="panel"><div class="empty">Aucune escale ne correspond à ces filtres. <a href="{% url 'tableau_de_bord' %}">Réinitialiser</a></div></div>
+{% endif %}
+{% endblock %}
+
+{% block footer %}
+<p>Source : MART (<code>mart_call_kpi</code>, <code>mart_berth_occupancy</code>), ouvert en lecture seule{% if run %} · dernier chargement réussi : {{ run.finished_at }} ({{ run.run_id }}){% endif %}.
+Avant de comparer deux services ou deux mois, tenir compte de la marge d'erreur : voir le chapitre 9 du dossier.</p>
+{% endblock %}
+
+{% block scripts %}
+{% if ind.escales %}<script src="{% static 'suivi/vendor/chart.umd.min.js' %}"></script><script src="{% static 'suivi/charts.js' %}?v=5"></script><script src="{% static 'suivi/plan.js' %}?v=5"></script>{% endif %}
+{% endblock %}

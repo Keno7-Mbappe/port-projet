@@ -1,0 +1,55 @@
+{% load static %}<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Connexion · Suivi des escales</title>
+  <script>try{var d=document.documentElement;d.dataset.theme=localStorage.getItem('theme')||'dark';d.classList.add('js');if(sessionStorage.getItem('seen'))d.classList.add('seen')}catch(e){document.documentElement.classList.add('js')}</script>
+  <link rel="preload" href="{% static 'suivi/fonts/archivo-latin-wdth-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'suivi/style.css' %}?v=5">
+</head>
+<body class="login-page">
+{% include "suivi/sprite.html" %}
+<div class="backdrop" aria-hidden="true"><div class="backdrop-photo"></div><div class="backdrop-scrim"></div></div>
+<main class="login">
+  <a class="mark" href="{% url 'accueil' %}" aria-label="Suivi des escales">
+    {% include "suivi/mark.html" %}
+    <span class="mark-text"><strong>Suivi des escales</strong><small>Vessel Performance &amp; Berth Productivity</small></span>
+  </a>
+
+  <section class="login-pitch" aria-label="Présentation">
+    <h1 data-in style="--i:0">Mesurer, contrôler, décider.</h1>
+    <p data-in style="--i:1">Attente avant accostage, occupation des quais et productivité des grues : des indicateurs définis, contrôlés et traçables jusqu'au fichier d'origine.</p>
+    <div class="facts" data-in style="--i:2">
+      <div><b>260</b><span>escales suivies</span></div>
+      <div><b>122 884</b><span>mouvements de grue</span></div>
+      <div><b>29</b><span>contrôles de qualité</span></div>
+    </div>
+  </section>
+
+  <section class="login-card" aria-labelledby="t-connexion">
+    <h2 id="t-connexion">Connexion</h2>
+    <p class="sub">Ce que vous voyez dépend de votre rôle : la matrice d'accès du projet est appliquée dans l'application.</p>
+    <form method="post">{% csrf_token %}
+      {% if form.errors %}<ul class="errorlist" role="alert"><li>Identifiant ou mot de passe incorrect.</li></ul>{% endif %}
+      <label class="field" for="id_username">Identifiant<input type="text" name="username" id="id_username" autocomplete="username" autofocus required></label>
+      <label class="field" for="id_password">Mot de passe<input type="password" name="password" id="id_password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    <div class="demo">
+      <h3>Comptes de démonstration</h3>
+      <p>Pour le laboratoire seulement. Un appui remplit le formulaire.</p>
+      <div class="demo-btns">
+        <button type="button" class="demo-btn" data-user="direction" data-pass="Direction2026"><span class="gauge-ic">{% include "suivi/icon.html" with n="gauge" %}</span><span><b>Direction des opérations</b><small>Tableau de bord et qualité</small></span></button>
+        <button type="button" class="demo-btn" data-user="analyste" data-pass="Analyste2026"><span class="gauge-ic">{% include "suivi/icon.html" with n="activity" %}</span><span><b>Analyste</b><small>Tableau de bord et qualité</small></span></button>
+        <button type="button" class="demo-btn" data-user="data" data-pass="Data2026"><span class="gauge-ic">{% include "suivi/icon.html" with n="lock" %}</span><span><b>Équipe data</b><small>Tout, y compris les zones confidentielles</small></span></button>
+      </div>
+    </div>
+  </section>
+  <p class="login-credit">Photo : terminal à conteneurs de Djibouti, Skilla1st, Wikimedia Commons, CC BY-SA 4.0.</p>
+</main>
+<script src="{% static 'suivi/app.js' %}?v=5"></script>
+</body>
+</html>

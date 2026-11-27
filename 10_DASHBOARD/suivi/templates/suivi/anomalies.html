@@ -1,0 +1,47 @@
+{% extends "suivi/base.html" %}
+{% block title %}Règles métier{% endblock %}
+
+{% block hero %}
+<section class="hero hero--short">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <h1 data-in style="--i:0">Règles métier</h1>
+        <p class="lede" data-in style="--i:1">Sept règles comparent plusieurs lignes entre elles. Chaque violation est enregistrée sans toucher aux données ; une règle bloquante violée empêche la publication du MART.</p>
+      </div>
+      <div class="hero-meta" data-in style="--i:2"><span class="tag tag--conf">{% include "suivi/icon.html" with n="lock" %}Confidentiel, équipe data</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="banner conf" role="note" style="margin-top:-8px">{% include "suivi/icon.html" with n="lock" %}<div><b>Zone confidentielle.</b> Une violation de la règle CONTAINER_SINGLE_MOVE cite un numéro de conteneur : le détail des violations n'est visible que par l'équipe data, comme le prévoit la matrice d'accès. Il n'apparaît ni dans le tableau de bord ni pour les autres rôles.</div></div>
+
+<section class="rules" aria-label="Résultat par règle">
+  {% for r in regles %}
+  <a class="rule {% if r.gravite == 'Haute' %}haute{% endif %}" href="?regle={{ r.regle }}">
+    <div class="gauge-label"><span class="gauge-ic">{% if r.statut == 'OK' %}{% include "suivi/icon.html" with n="check" %}{% else %}{% include "suivi/icon.html" with n="alert" %}{% endif %}</span>{{ r.regle }}</div>
+    <p class="gauge-value">{{ r.violations }}<small>violation(s)</small></p>
+    <div class="gauge-foot"><span class="pill {{ r.statut }}">{{ r.statut }}</span><span>{{ r.texte }}. Gravité {{ r.gravite }} ({{ r.id }}). {% if r.marge != "—" %}Marge : {{ r.marge }}.{% endif %}</span></div>
+  </a>
+  {% endfor %}
+  <div class="rule legend"><p><b>Bloquante</b> : la règle violée empêche la publication du MART.</p><p><b>Haute</b> (icône orange) : elle alerte sans bloquer.</p><p>Un clic sur une règle ouvre le détail de ses violations.</p></div>
+</section>
+
+<section class="panel">
+  <h2>Détail des violations {% if regle %}({{ regle }}){% else %}(toutes les règles){% endif %}</h2>
+  <p class="note">Au plus 300 lignes.</p>
+  <div class="tabs" role="tablist" aria-label="Filtrer par règle">
+    <a class="tab" href="{% url 'anomalies' %}" {% if not regle %}aria-current="true"{% endif %}>Toutes</a>
+    {% for r in regles %}<a class="tab" href="?regle={{ r.regle }}" {% if regle == r.regle %}aria-current="true"{% endif %}>{{ r.regle }}</a>{% endfor %}
+  </div>
+  {% if lignes %}
+  <div class="tablewrap"><table class="compact"><thead><tr><th>Règle</th><th>Gravité</th><th>Élément</th><th>Autre élément</th><th>Détail</th></tr></thead>
+    <tbody>{% for l in lignes %}<tr><td><b>{{ l.regle }}</b></td><td><span class="pill {% if l.gravite == 'Haute' %}SIGNALEMENT{% else %}non{% endif %}">{{ l.gravite }}</span></td><td>{{ l.element }}</td><td>{{ l.autre }}</td><td>{{ l.detail }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}
+  <div class="empty">Aucune violation pour ce chargement : les 7 règles sont respectées. Cette table se remplit si une livraison future casse une règle (la porte de publication bloque alors le MART).</div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block footer %}<p>Source : <code>etl_dq_result</code>, <code>etl_metric</code> et <code>dq_issue</code> du dernier chargement réussi{% if run %} ({{ run.run_id }}){% endif %}, en lecture seule.</p>{% endblock %}
